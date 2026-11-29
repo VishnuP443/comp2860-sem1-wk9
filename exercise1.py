@@ -33,7 +33,7 @@ class VernamCipher:
         """
         # TODO: REPLACE WITH YOUR IMPLEMENTATION
         
-        key = get_random_bytes( len(plaintext) ).encode("utf-8") 
+        key = get_random_bytes(len(plaintext))
         ciphertext = strxor( plaintext, key )
 
         return (ciphertext, key)
@@ -53,7 +53,7 @@ class VernamCipher:
             bytes: The plaintext
         """
         # TODO: REPLACE WITH YOUR IMPLEMENTATION
-        plaintext = strxor( ciphertext.encode("utf-8"), self.key )
+        plaintext = strxor( ciphertext, self.key )
         return plaintext
 
 def main():

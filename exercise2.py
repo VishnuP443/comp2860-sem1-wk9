@@ -2,6 +2,7 @@ from saes import SimplifiedAES
 from Cryptodome.Random import get_random_bytes
 from Cryptodome.Util.strxor import strxor
 from Cryptodome.Util.Padding import pad, unpad
+from math import ceil
 
 class SAES_CBC:
     '''
@@ -36,8 +37,28 @@ class SAES_CBC:
         Returns:
             bytes: the ciphertext
         '''
-        ciphertext = b''
         #TODO: Your code should go here
+
+        number_of_blocks = ceil( len(plaintext) / self.blocksize )
+        blocks = []
+        encrypted_blocks = []
+
+        for i in range(number_of_blocks):
+            start = i * self.blocksize
+            blocks.append(plaintext[start : start + self.blocksize])
+
+        n = len(blocks)
+
+        initial_encrypted_block = self.block_cipher.encrypt( strxor(self.iv, blocks[0]) )
+        encrypted_blocks.append(initial_encrypted_block)
+
+        if n > 1:
+            for i in range(1, n):
+                encrypted_block = self.block_cipher.encrypt(strxor(encrypted_blocks[i - 1], blocks[i]))
+                encrypted_blocks.append(encrypted_block)
+
+        ciphertext = b''.join(encrypted_blocks)
+
         return ciphertext
 
     def decrypt(self, ciphertext: bytes) -> bytes:
@@ -49,8 +70,28 @@ class SAES_CBC:
         Returns:
             bytes: the plaintext
         '''
-        plaintext = b''
         #TODO: Your code should go here
+        number_of_blocks = ceil( len(ciphertext) / self.blocksize )
+        encrypted_blocks = []
+
+        for i in range(number_of_blocks):
+            start = i * self.blocksize
+            encrypted_blocks.append(ciphertext[start : start + self.blocksize])
+
+        n = len(encrypted_blocks)
+
+        first_decrypted_block = self.block_cipher.decrypt(encrypted_blocks[0])
+        initial_decrypted_block = strxor(self.iv, first_decrypted_block)
+
+        decrypted_blocks = [initial_decrypted_block]
+
+        if n > 1:
+            for i in range(1, n):
+                decrypted_block = strxor(self.block_cipher.decrypt(encrypted_blocks[i]), encrypted_blocks[i - 1])
+                decrypted_blocks.append(decrypted_block)
+
+        plaintext = b''.join(decrypted_blocks)
+
         return plaintext
 
 if __name__ == '__main__':
