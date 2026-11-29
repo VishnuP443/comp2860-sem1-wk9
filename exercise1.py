@@ -1,4 +1,6 @@
 from typing import Tuple
+from Crypto.Random import get_random_bytes
+from Crypto.Util.strxor import strxor
 
 class VernamCipher:
     """
@@ -14,7 +16,7 @@ class VernamCipher:
         if key is not None:
             self.key = key
 
-    def encrypt(self,plaintext: bytes) -> Tuple[bytes, bytes]:
+    def encrypt(self, plaintext: bytes) -> Tuple[bytes, bytes]:
         """
         Enciphers a plaintext
 
@@ -30,11 +32,13 @@ class VernamCipher:
             Tuple[bytes,bytes]: The ciphertext and key
         """
         # TODO: REPLACE WITH YOUR IMPLEMENTATION
-        ciphertext = b""
-        key = b""
+        
+        key = get_random_bytes( len(plaintext) ).encode("utf-8") 
+        ciphertext = strxor( plaintext, key )
+
         return (ciphertext, key)
 
-    def decrypt(self,ciphertext: bytes) -> bytes:
+    def decrypt(self, ciphertext: bytes) -> bytes:
         """
         Deciphers a ciphertext
 
@@ -49,7 +53,7 @@ class VernamCipher:
             bytes: The plaintext
         """
         # TODO: REPLACE WITH YOUR IMPLEMENTATION
-        plaintext = b""
+        plaintext = strxor( ciphertext.encode("utf-8"), self.key )
         return plaintext
 
 def main():
